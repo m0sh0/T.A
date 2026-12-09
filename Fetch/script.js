@@ -1,10 +1,19 @@
 const status = document.getElementById("status");
-const productCtr = document.getElementById("data");
+const productCtr = document.getElementById("products");
 
-fetchData();
+const filter = document.getElementById("category");
 
-async function fetchData() {
-    const url = "https://dummyjson.com/data";
+filter.addEventListener("change", () => {
+    const selectedCategory = filter.value;
+    fetchData(selectedCategory);
+});
+
+async function fetchData(filter) {
+    if (filter === "All") {
+        filter = null;
+    }
+    
+    const url = filter ? `https://dummyjson.com/products/category/${filter}` : "https://dummyjson.com/products";
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -16,25 +25,26 @@ async function fetchData() {
 }
 
 function displayData(data) {
-    data.forEach(p => {
+    productCtr.replaceChildren();
+    
+    data.products.forEach(p => {
         const cart = document.createElement("article");
         cart.className = "product";
 
         const title = document.createElement("h2");
-        cart.className = "product-title";
+        title.className = "product-title";
         title.textContent = p.title;
 
         const price = document.createElement("p");
-        cart.className = "product-price";
+        price.className = "product-price";
         price.textContent = `${p.price}$`;
 
         const productImage = document.createElement("img");
-        cart.className = "product-img";
+        productImage.className = "product-img";
         productImage.src = p.thumbnail;
         productImage.alt = p.title;
 
         cart.append(productImage, title, price)
+        productCtr.appendChild(cart);
     });
-
-    productCtr.appendChild(cart);
 }
