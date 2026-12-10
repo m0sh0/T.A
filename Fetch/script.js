@@ -8,6 +8,8 @@ filter.addEventListener("change", () => {
     fetchData(selectedCategory);
 });
 
+fetchData(filter.value);
+
 async function fetchData(filter) {
     if (filter === "All") {
         filter = null;
