@@ -14,7 +14,7 @@ searchInput.addEventListener("keydown", event => {
 });
 
 async function fetchData() {
-    const response = await fetch("https://dummyjson.com/products");
+    const response = await fetch("https://dummyjson.com/products?limit=0");
     if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
     }
