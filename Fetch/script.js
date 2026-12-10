@@ -1,35 +1,46 @@
 const status = document.getElementById("status");
 const productCtr = document.getElementById("products");
-
 const filter = document.getElementById("category");
+const searchBtn = document.getElementById("searchBtn");
+const searchInput = document.getElementById("search");
+let allProducts = [];
 
-filter.addEventListener("change", () => {
-    const selectedCategory = filter.value;
-    fetchData(selectedCategory);
+filter.addEventListener("change", displayFilteredProducts);
+searchBtn.addEventListener("click", displayFilteredProducts);
+searchInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        displayFilteredProducts();
+    }
 });
 
-fetchData(filter.value);
-
-async function fetchData(filter) {
-    if (filter === "All") {
-        filter = null;
-    }
-    
-    const url = filter ? `https://dummyjson.com/products/category/${filter}` : "https://dummyjson.com/products";
-    const response = await fetch(url);
-
+async function fetchData() {
+    const response = await fetch("https://dummyjson.com/products?limit=0");
     if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
     }
 
     const data = await response.json();
-    displayData(data);
+    allProducts = data.products;
+    displayFilteredProducts();
 }
 
-function displayData(data) {
+function displayFilteredProducts() {
+    const selectedCategory = filter.value;
+    const searchTerm = searchInput.value.trim().toLowerCase();
+    const filteredProducts = allProducts.filter(product => {
+        const matchesCategory = selectedCategory === "All" || product.category === selectedCategory;
+        const matchesSearch = `${product.title} ${product.description}`.toLowerCase().includes(searchTerm);
+        return matchesCategory && matchesSearch;
+    });
+
+    status.textContent = filteredProducts.length ? "" : "No products found.";
+    displayData(filteredProducts);
+}
+
+function displayData(products) {
     productCtr.replaceChildren();
     
-    data.products.forEach(p => {
+    products.forEach(p => {
         const cart = document.createElement("article");
         cart.className = "product";
 
@@ -50,3 +61,8 @@ function displayData(data) {
         productCtr.appendChild(cart);
     });
 }
+
+fetchData().catch(error => {
+    console.error(error);
+    status.textContent = "Could not load products. Please try again.";
+});
